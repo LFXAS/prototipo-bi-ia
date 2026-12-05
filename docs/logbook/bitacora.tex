@@ -69,7 +69,7 @@
     Responsables & Emily Dayan Robles Alvarado y Lesly Samay Velásquez Anchundia \\
     Tema & Construcción asistida de un datamart, KPI, analítica explicable y reportería \\
     Repositorio local & \file{/home/ceo/Proyectos/BI} \\
-    Versión de la bitácora & 0.6.11 \\
+    Versión de la bitácora & 0.6.12 \\
     Fecha de apertura & 24 de agosto de 2026 \\
   \end{tabularx}
 
@@ -1820,6 +1820,84 @@ y los límites quedan en \path{docs/testing/qa-infraestructura-2026-12-05.md}.
 La integración y CI del PR se comprueban por separado; no se promociona
 automáticamente a \file{main}.
 
+\subsection{5 de diciembre de 2026 - Mantenimiento controlado de dependencias}
+
+\textbf{Solicitud.} Después de revisar los seis PR automáticos pendientes, el
+usuario autorizó integrar los cinco de backend en \file{develop}, corregir el
+transitivo del frontend, repetir las pruebas y preparar una promoción a
+\file{main}. La autorización conserva los datos y el entorno actualmente activo.
+No se cambia la protección de ramas ni se usa una fusión administrativa.
+
+\textbf{Especificación.} SPR-06-05 delimita este mantenimiento del Sprint 6.
+Incluye Ruff 0.16.8, pytest-asyncio 1.4.0, pydantic-settings 2.15.0, Uvicorn
+0.53.0 y FastAPI 0.141.1. El PR de frontend actualiza nueve dependencias y debe
+corregir \file{minimatch} de 11.0.9 a 11.0.10 antes de integrarse. No añade
+funciones BI, cambios de permisos, proveedores, esquemas o revisiones Alembic.
+
+\textbf{Línea base y revisión previa.} Los checks verdes de los PR antiguos no
+acreditaban el código vigente. En copias aisladas de \file{develop} se aplicó
+sólo el delta de cada actualización: los cinco backend aprobaron 656 pruebas
+por configuración, análisis, formato y tipos. La combinación de los cinco
+también aprobó las mismas 656 pruebas y \file{pip check}; no se suman como casos
+distintos. El servidor individual y combinado se comprobó con dos procesos,
+66 rutas OpenAPI, salud, rechazo 401 y CORS, sin red externa ni bases montadas.
+Configuración y secretos se comprobaron con valores sintéticos en contenedores
+temporales. El frontend original del PR aprobó 80 pruebas, análisis y build.
+
+\textbf{Incidencia del frontend.} La comparación de auditorías pasó de dieciséis
+a nueve paquetes señalados, pero el lock propuesto añadía un aviso bajo nuevo
+\file{GHSA-3924-r96c-gp9w} en \file{minimatch 11.0.9}. Su parche compatible es
+11.0.10. Los tres avisos críticos ya existían y no se consideran causados ni
+resueltos por ese PR. No se ejecuta \file{npm audit fix --force} ni se oculta un
+resultado de auditoría distinto de cero.
+
+\textbf{Integración y conservación.} Se actualizan los PR, uno a uno, contra
+\file{develop}: 24, 26, 25, 23, 22 y 56. Cada head requiere CI y aprobación
+vigentes antes de fusionarse. El primero incorpora además los antecedentes de
+\file{main} para mantener una promoción posterior consistente. El trabajo usa
+worktrees separados; el repositorio montado por los servicios no se cambia.
+No se ejecutan arranques, paradas, semillas, migraciones ni ETL en el entorno del
+usuario. La revisión de datos con LLM no forma parte de estas pruebas.
+
+\textbf{Cierre de integración.} Los seis PR quedaron fusionados en
+\file{develop} tras su CI y aprobación vigentes. Los commits de fusión son
+\file{0579106} (24), \file{4909a59} (26), \file{e25c043} (25),
+\file{5f2db19} (23), \file{18e83be} (22) y \file{ffd880e} (56).
+El informe \path{docs/testing/qa-dependencias-2026-12-05.md} enlaza los heads
+probados, fusiones y ejecuciones efectivas de GitHub.
+
+\textbf{Verificación conjunta.} \file{make verify} terminó con salida cero:
+Compose, política de ramas, etapas de backend y frontend y trece PDF. Además
+se ejecutaron de nuevo, sin red y sin montajes del usuario, 656 pruebas backend
+y 80 frontend, análisis, formato, tipos, build y \file{pip check}. Los hashes
+comprobaron igualdad entre las fuentes de las imágenes y la copia de trabajo.
+La prueba HTTP con dos procesos aprobó salud, 66 rutas OpenAPI, rechazo 401 y
+CORS. La configuración sintética conservó UTF-8, precedencia, secretos y límites
+de sesión. La caché de construcción no se presenta como ejecución fresca.
+
+\textbf{Resultado de seguridad.} La corrección mínima de minimatch modificó
+tres líneas del lock y eliminó el aviso nuevo. La auditoría quedó en ocho
+paquetes señalados: uno moderado, cuatro altos y tres críticos, todos heredados.
+\file{npm audit} mantiene salida 1; pruebas y build terminaron con salida 0.
+No se afirma ausencia de vulnerabilidades. Starlette también informa una
+obsolescencia no bloqueante del cliente de pruebas basado en \file{httpx}.
+
+\textbf{Incidentes de entrega.} El PR 24 conservaba una instantánea de base de
+septiembre. Se refrescó explícitamente \file{base=develop}; las revisiones
+invalidadas se sustituyeron por una aprobación vigente. En el PR 56 una suite
+cancelada seguía teniendo ocho controles obligatorios y dejaba el resultado
+agregado en fallo pese a otra suite correcta. Se repitió únicamente esa
+ejecución, sin cambiar código ni reglas. Su intento 2 terminó correctamente,
+el agregado pasó a éxito y se pudo fusionar sin privilegio administrativo.
+El procedimiento queda registrado también en \file{docs/git-workflow.md}.
+
+\textbf{Conservación y siguiente entrega.} Los contenedores conservan sus
+identificadores y fechas de arranque. No se cambia la revisión Alembic ni se
+ejecutan operaciones de datos, LLM o ETL sobre el entorno activo. La documentación
+de cierre se integra mediante otro PR y después se prepara la promoción a
+\file{main}; no se presenta como fusionada ni desplegada antes de su aprobación.
+Tampoco se reconstruye BI Portable por publicar este mantenimiento.
+
 \section{Matriz de verificación de la fase}
 
 La matriz conserva resultados de cortes históricos y no los atribuye a una sola
@@ -1953,6 +2031,7 @@ del 5 de diciembre se detallan en sus entradas e informes propios.
   0.6.9 & 06-11-2026 & Preservación dimensional y temporal, evidencia del servidor y coherencia del promedio por documento; reglas 4 y sales-bi-v8. Corte intermedio 475/48 aprobado; reglas 5 para rutas exactas con focal 67. Cierre definitivo 530/50 y recorridos 129/21 y 131/22 conciliados; unidades genéricas y límites narrativos documentados. Sin ETL atribuido a 125/127/128. \\
   0.6.10 & 25-11-2026 & Continuidad de navegación y sesión, selección por catálogo, corrección del contexto enviado al LLM y adaptador OpenAI. Prompt v9 con reglas 6, históricos preservados, sesión parametrizable y preset Luna económico; auditoría del corte separada. \\
   0.6.11 & 05-12-2026 & Versiones concretas de bases, puertos locales de desarrollo, índice SDD completo, documentación de comprobación sin escritura y PR de mantenimiento sin recrear el entorno. \\
+  0.6.12 & 05-12-2026 & Mantenimiento controlado de cinco dependencias backend y nueve frontend, corrección mínima de minimatch, regresión aislada y entrega progresiva por PR sin alterar el entorno activo. \\
   \bottomrule
 \end{longtable}
 

@@ -108,3 +108,76 @@ En una computadora pueden convivir el proyecto de desarrollo `bi-ia-prototype` y
 Dependabot abre sus pull requests contra la rama predeterminada `develop`. Las actualizaciones npm menores y parches se agrupan; los saltos mayores de versión no se proponen como actualización rutinaria porque requieren revisar compatibilidad y migraciones. Las alertas de seguridad siguen tratándose por separado.
 
 Un pull request automático se revisa igual que cualquier otro: no se fusiona si CI falla. Si un grupo mezcla versiones incompatibles, se cierra explicando la causa y se actualizan las reglas para que el problema no se repita.
+
+### Mantenimiento de PR antiguos y comprobación de sus controles
+
+Antes de aprobar un PR antiguo, compruebe qué versión está evaluando GitHub.
+La base debe ser `develop` y el head debe corresponder al cambio actualizado,
+sin perder mejoras del producto. Ejecute las consultas desde la raíz del clon.
+En los ejemplos, sustituya `NUMERO_PR`, `SHA_HEAD` e `ID_EJECUCION` por los
+valores comprobados; no son nombres de ramas ni valores para copiar literalmente.
+
+```bash
+gh api repos/LFXAS/prototipo-bi-ia/pulls/NUMERO_PR --jq '{base: .base.ref, base_sha: .base.sha, head: .head.sha}'
+```
+
+```bash
+gh api repos/LFXAS/prototipo-bi-ia/git/ref/heads/develop --jq '.object.sha'
+```
+
+Compare `base_sha` con la referencia vigente y anote el `head` exacto. Una base
+anterior puede ser normal si `develop` acaba de avanzar: primero actualice la
+rama del PR, resuelva sus diferencias conservando el producto y repita las
+pruebas. No restaure archivos antiguos para hacer desaparecer un conflicto.
+Si, después de esa actualización, GitHub mantiene una instantánea de base antigua
+que no corresponde al estado esperado, puede refrescarse explícitamente la misma
+base, sin cambiar el destino ni sus protecciones:
+
+```bash
+gh api --method PATCH repos/LFXAS/prototipo-bi-ia/pulls/NUMERO_PR -f base=develop
+```
+
+Esta operación se reserva para una discrepancia comprobada; no sustituye la
+actualización de la rama ni demuestra que las pruebas hayan pasado. Consulte de
+nuevo base y head. Una aprobación invalidada por cambios posteriores necesita
+otra revisión; no se reutiliza como aprobación vigente.
+
+Antes de fusionar, revise tanto los controles obligatorios como el estado global:
+
+```bash
+gh pr checks NUMERO_PR --repo LFXAS/prototipo-bi-ia --required
+```
+
+```bash
+gh pr view NUMERO_PR --repo LFXAS/prototipo-bi-ia --json headRefOid,mergeStateStatus,statusCheckRollup
+```
+
+```bash
+gh api repos/LFXAS/prototipo-bi-ia/commits/SHA_HEAD/check-runs --jq '.check_runs[] | {nombre: .name, estado: .status, resultado: .conclusion, suite: .check_suite.id}'
+```
+
+Si aparecen suites distintas para el mismo head, identifique sus ejecuciones y
+contraste en GitHub los controles marcados como obligatorios (`isRequired`).
+**Una ejecución cancelada no siempre puede ignorarse.** El PR #56 tuvo dos suites
+del mismo head: una correcta y otra cancelada creada después. Ocho controles
+cancelados seguían siendo obligatorios y el estado global indicaba `FAILURE`,
+aunque `gh pr checks --required` mostraba sólo aprobados.
+
+En ese caso se repitió únicamente la ejecución cancelada `47575333363`, sin otro
+push, cambios de protección ni fusión administrativa. Su intento 2 terminó con
+ocho controles correctos, el estado agregado pasó a `SUCCESS` y el PR pudo
+fusionarse normalmente. Iniciar una repetición no acredita éxito: debe comprobarse
+su resultado. Para un caso equivalente, sólo después de confirmar la causa:
+
+```bash
+gh run rerun ID_EJECUCION --repo LFXAS/prototipo-bi-ia
+```
+
+```bash
+gh run view ID_EJECUCION --repo LFXAS/prototipo-bi-ia --json headSha,status,conclusion,event,url
+```
+
+Vuelva a comprobar head, base, controles obligatorios y resultado global. Apruebe
+cuando los requisitos vigentes correspondan al estado que se va a integrar y las
+pruebas hayan terminado correctamente. Repetir un workflow sin un diagnóstico no
+resuelve un fallo de código ni autoriza omitir la revisión.

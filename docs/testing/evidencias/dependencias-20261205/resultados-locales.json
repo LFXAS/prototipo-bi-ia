@@ -1,0 +1,257 @@
+{
+  "formato": "bi-dependencias-evidencia-local-v1",
+  "fecha": "2026-12-05",
+  "alcance": "Mantenimiento de dependencias aplicado al código vigente en una copia de trabajo aislada. Evidencia de pruebas locales; no acredita CI, despliegue, migraciones o nuevos recorridos BI.",
+  "restricciones": {
+    "contenedores_temporales": true,
+    "red_de_pruebas_frescas": "none",
+    "montajes_de_usuario_en_pruebas_frescas": false,
+    "credenciales_o_env_privados": false,
+    "bases_reales_consultadas": false,
+    "migraciones_ejecutadas": false,
+    "etl_ejecutado": false,
+    "llm_real_invocado": false,
+    "datos_de_prueba": "Fixtures, simulaciones y pruebas unitarias/de componentes de la suite existente; sin datos BI ni tokens incluidos en esta evidencia."
+  },
+  "versiones": {
+    "backend": {
+      "fastapi": "0.141.1",
+      "uvicorn": "0.53.0",
+      "pydantic-settings": "2.15.0",
+      "pytest-asyncio": "1.4.0",
+      "ruff": "0.16.8"
+    },
+    "frontend": {
+      "vite": "7.3.8",
+      "react": "19.3.1",
+      "react-dom": "19.3.1",
+      "@testing-library/react": "16.3.3",
+      "@types/node": "24.19.4",
+      "@types/react": "19.3.3",
+      "@types/react-dom": "19.3.0",
+      "eslint-plugin-react-refresh": "0.5.8",
+      "typescript-eslint": "8.74.0"
+    },
+    "minimatch_transitivo": {
+      "version": "11.0.10",
+      "ruta_lock": "node_modules/@typescript-eslint/typescript-estree/node_modules/minimatch",
+      "cambio": "11.0.9 -> 11.0.10; sólo versión, URL e integridad del lock; sin nuevos overrides"
+    }
+  },
+  "pruebas_frescas": {
+    "backend": {
+      "imagen": "bi-deps-integration/pr22-backend:20261205",
+      "salida": 0,
+      "ruff_check": "aprobado",
+      "ruff_format": {
+        "resultado": "aprobado",
+        "archivos": 100
+      },
+      "mypy": {
+        "resultado": "aprobado",
+        "fuentes": 57
+      },
+      "pytest": {
+        "aprobadas": 656,
+        "advertencias": 1,
+        "advertencia": "StarletteDeprecationWarning: uso de httpx con starlette.testclient obsoleto; no bloqueante"
+      },
+      "pip_check": "No broken requirements found."
+    },
+    "frontend": {
+      "imagen": "bi-deps-integration/pr56-frontend:20261205",
+      "salida": 0,
+      "npm_ci": "aprobado en construcción previa de esta imagen con el lock corregido",
+      "eslint": "aprobado",
+      "vitest": {
+        "aprobadas": 80,
+        "archivos": 6
+      },
+      "typescript_tsc": "aprobado",
+      "vite_build": {
+        "resultado": "aprobado",
+        "modulos": 37
+      }
+    },
+    "arbol_npm": {
+      "salida": 0,
+      "conflictos_peer_detectados": false
+    }
+  },
+  "fuentes_comparadas": [
+    {
+      "componente": "backend",
+      "coinciden": true,
+      "archivos_comparados": 100,
+      "manifiesto_imagen": {
+        "archivo": "final-backend-image-sha256.txt",
+        "sha256": "919f502fb4d19702eeab450d22c4ec83372b8ee9e7c574c0a180beaee9e22087"
+      },
+      "manifiesto_worktree": {
+        "archivo": "final-backend-worktree-sha256.txt",
+        "sha256": "919f502fb4d19702eeab450d22c4ec83372b8ee9e7c574c0a180beaee9e22087"
+      }
+    },
+    {
+      "componente": "frontend",
+      "coinciden": true,
+      "archivos_comparados": 22,
+      "manifiesto_imagen": {
+        "archivo": "final-frontend-image-sha256.txt",
+        "sha256": "a64907c23d8f6b310a407a9b5a8a888324d15f4b0b90ef9bc9fdf4cb4d72e71b"
+      },
+      "manifiesto_worktree": {
+        "archivo": "final-frontend-worktree-sha256.txt",
+        "sha256": "a64907c23d8f6b310a407a9b5a8a888324d15f4b0b90ef9bc9fdf4cb4d72e71b"
+      }
+    }
+  ],
+  "auditoria_npm": {
+    "fecha": "2026-12-05",
+    "interpretacion": "Recuento de paquetes señalados por npm audit; no demuestra explotación en la aplicación. Salida 1 por hallazgos residuales, distinta de la salida 0 de lint/pruebas/build. No se ejecutó audit fix.",
+    "base": {
+      "info": 0,
+      "low": 0,
+      "moderate": 8,
+      "high": 5,
+      "critical": 3,
+      "total": 16
+    },
+    "pr_56_original": {
+      "info": 0,
+      "low": 1,
+      "moderate": 1,
+      "high": 4,
+      "critical": 3,
+      "total": 9
+    },
+    "pr_56_corregido": {
+      "info": 0,
+      "low": 0,
+      "moderate": 1,
+      "high": 4,
+      "critical": 3,
+      "total": 8
+    },
+    "aviso_eliminado": {
+      "id": "GHSA-3924-r96c-gp9w",
+      "paquete": "minimatch",
+      "estado": "no aparece en auditoría corregida",
+      "version_parcheada": "11.0.10"
+    },
+    "residuos_heredados": [
+      {
+        "paquete": "@vitest/mocker",
+        "severidad": "moderate",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-82fw-gwwq-j7x9",
+          "GHSA-qxg6-89mg-rqv8"
+        ]
+      },
+      {
+        "paquete": "brace-expansion",
+        "severidad": "high",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-q2hr-2g5m-vwhr",
+          "GHSA-qhr7-859c-m2p7",
+          "GHSA-6j4f-fj2g-mc7p"
+        ]
+      },
+      {
+        "paquete": "cross-spawn",
+        "severidad": "critical",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-ghv9-86vm-4v8m",
+          "GHSA-m6qr-m48x-3xhh",
+          "GHSA-w3gc-668g-rf8f"
+        ]
+      },
+      {
+        "paquete": "js-yaml",
+        "severidad": "high",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-2883-xcg3-v3hh"
+        ]
+      },
+      {
+        "paquete": "source-map-js",
+        "severidad": "high",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-68fv-2mgg-jv7q"
+        ]
+      },
+      {
+        "paquete": "tinypool",
+        "severidad": "critical",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-5gmw-xhrv-c9v3",
+          "GHSA-85c8-ppgw-ccpr"
+        ]
+      },
+      {
+        "paquete": "vitest",
+        "severidad": "critical",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-82fw-gwwq-j7x9"
+        ]
+      },
+      {
+        "paquete": "ws",
+        "severidad": "high",
+        "heredado_del_corte_base": true,
+        "avisos": [
+          "GHSA-37g9-w4hg-h9qr"
+        ]
+      }
+    ]
+  },
+  "evidencias": [
+    {
+      "archivo": "final-backend-fresh.log",
+      "sha256": "a49a47692d47ab0957426b2a0382cdf5660062150e54465bb1e2c9fc6688b0e7"
+    },
+    {
+      "archivo": "final-frontend-fresh.log",
+      "sha256": "eda5bb6f0fa0eadeceecd76dbe43b1ce136907e0b495af0a5435a7d5aa70b279"
+    },
+    {
+      "archivo": "final-backend-versions.log",
+      "sha256": "4858dedb1aac501b5ada44bc929340a21f3f6be5e77a824a4a9086076fb5a1a2"
+    },
+    {
+      "archivo": "final-frontend-versions.log",
+      "sha256": "a2dfaf22824a0785c90edf7ce92b1fa9bb96e99bce1258dc37c17e9b90b022f8"
+    },
+    {
+      "archivo": "pr56-build-fixed.log",
+      "sha256": "2f7c4ecdabc248386e7ca7ef2dcc8cb2d7b734b3bc7197a629c73e2de63d318f"
+    },
+    {
+      "archivo": "pr56-tree-fixed.log",
+      "sha256": "092e758c1446cde581296d324e0c86b340710eec4970f5b85c2b507134015457"
+    },
+    {
+      "archivo": "pr56-audit-fixed.json",
+      "sha256": "f7c241b4691ef07c51ea5d2db8394a3c67a7323b8f836f242be74104a28e2dc6"
+    },
+    {
+      "archivo": "pr56-minimatch-fix.diff",
+      "sha256": "be88341d524737e96f0122eca105cdec82ba4fbbb6dfa14b07b8bcb9f4d59188"
+    },
+    {
+      "archivo": "pr56-baseline-audit.json",
+      "sha256": "2a9ab27448a8d72caadd99234f8770d6dbca9a923103312756714e6fa4712edb"
+    },
+    {
+      "archivo": "pr56-audit.json",
+      "sha256": "2b19827a967190fe835f746465046c246cd90d6142710951a6199ad830595c1a"
+    }
+  ]
+}
