@@ -39,6 +39,29 @@ Consulta [docs/scope.md](docs/scope.md) y [docs/architecture.md](docs/architectu
 
 No es necesario instalar Node.js ni Python en el equipo anfitrión.
 
+### Infraestructura de desarrollo: corte del 5 de diciembre de 2026
+
+Los Dockerfiles de las bases utilizan `postgres:17.11-alpine` y
+`mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04`. Estas etiquetas fijan la
+versión prevista para una nueva construcción; no son un digest inmutable ni
+actualizan por sí solas los contenedores que ya están ejecutándose.
+
+En `compose.yaml`, los puertos de frontend `5173`, API `8000`, PostgreSQL `55432`
+y SQL Server `51433` se publican únicamente en `127.0.0.1`. Las URLs `localhost`
+siguen disponibles desde el mismo computador; otro equipo de la LAN no puede
+acceder mediante esas publicaciones. Entre contenedores se conservan los nombres
+`backend`, `postgres` y `sqlserver` y sus puertos internos. Este ajuste corresponde
+a esos cuatro servicios de desarrollo; no modifica las publicaciones de la vista
+`delivery` ni de `compose.release.yaml`.
+
+Obtener el código con Git no copia volúmenes, instala imágenes ni recrea servicios.
+Esta actualización no añade una migración mayor de PostgreSQL, cambia datos ni
+requiere repetir el ETL. Para comprobar una instalación sin modificarla, consulte
+las [comprobaciones de sólo lectura](docs/replication-guide.md#comprobar-el-entorno-actual-sin-cambiarlo).
+La reconstrucción y sustitución de contenedores se reserva para una actualización
+programada; no forma parte de la revisión documental.
+Especificación: [SPR-06-04](docs/specs/SPR-06-04-infraestructura-local-reproducible.md).
+
 ## Inicio rápido autocontenido
 
 1. Crea la configuración local:

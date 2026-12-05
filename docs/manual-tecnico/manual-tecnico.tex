@@ -91,11 +91,11 @@
   \begin{tabularx}{\textwidth}{@{}>{\bfseries}l X@{}}
     Responsables & Emily Dayan Robles Alvarado y Lesly Samay Velásquez Anchundia \\
     Código documental & MAN-TEC-01 \\
-    Versión del manual & 5.3.0 \\
+    Versión del manual & 5.3.1 \\
     Línea base & Ramas \file{develop} y \file{main} \\
     Repositorio & \href{https://github.com/LFXAS/prototipo-bi-ia}{LFXAS/prototipo-bi-ia} \\
     Clasificación & Documentación técnica - repositorio público \\
-    Fecha & 25 de noviembre de 2026 \\
+    Fecha & 5 de diciembre de 2026 \\
   \end{tabularx}
 
   \vfill
@@ -1807,6 +1807,64 @@ verificado, conservando el denominador. No cambia valores ni convierte divisas.
 Las unidades físicas se conservan. Este ajuste afecta presentación, consultas
 analíticas y reportes; no modifica recetas ni huellas persistidas.
 
+\section{Versiones y acceso local: 5 de diciembre de 2026}
+
+Los Dockerfiles de PostgreSQL y SQL Server usan, respectivamente,
+\file{postgres:17.11-alpine} y
+\path{mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04}.
+Se conservan PostgreSQL 17 y SQL Server 2022. La elección concreta evita
+seleccionar otra versión por una etiqueta móvil, pero no congela todo el
+contenido de la construcción: para identificar una imagen exacta se debe
+conservar también su digest.
+
+En desarrollo, los puertos de frontend 5173, API 8000, PostgreSQL 55432 y SQL
+Server 51433 quedan publicados exclusivamente en \file{127.0.0.1}. Son accesibles
+desde el mismo computador; otro equipo no accede mediante su dirección LAN.
+Las variables existentes permiten elegir otros números de puerto. Dentro de
+Compose, el backend conserva \file{postgres:5432} y \file{sqlserver:1433};
+las conexiones guardadas del prototipo no se cambian por este ajuste.
+
+El ajuste se limita al desarrollo principal.
+\path{frontend-delivery} y \path{compose.release.yaml} conservan sus publicaciones.
+Ollama mantiene su red interna. El cambio no crea tablas, altera contratos BI,
+copia claves, borra volúmenes ni exige otra carga ETL. La revisión Alembic
+continúa en \file{20261125\_20}.
+
+\subsection{Comprobar sin actualizar la instalación}
+
+Abra una terminal en la raíz del clon utilizado, junto a \file{compose.yaml}.
+Conserve su archivo privado de entorno. Ejecute las órdenes de una en una:
+
+\begin{lstlisting}[style=terminal]
+docker compose config --quiet
+docker compose ps -a
+docker compose exec -T backend alembic heads
+docker compose exec -T backend alembic current
+curl --fail http://localhost:8000/api/v1/health/live
+curl --fail http://localhost:8000/api/v1/health/ready
+\end{lstlisting}
+
+La primera orden valida configuración; la segunda muestra servicios y puertos.
+Las dos consultas Alembic comparan el código con la revisión aplicada sin ejecutar
+una migración; ambas deben indicar \file{20261125\_20} para este corte.
+Las sondas comprueban API y PostgreSQL. Después se abre
+\url{http://localhost:5173} o \url{http://localhost:8000/docs}; si se cambiaron
+puertos, se utilizan los elegidos. Estas consultas requieren servicios ya activos
+y no generan una llamada LLM.
+
+Si las revisiones no coinciden, se conserva el diagnóstico y se programa una
+actualización antes de usar las funciones nuevas. No se borra un volumen ni se
+repite el ETL para resolverlo. Descargar código con Git no transfiere datos ni
+sustituye imágenes o servicios. Construir una imagen tampoco actualiza el
+contenedor activo: la recreación posterior requiere una ventana de mantenimiento.
+La entrega de esta adenda no ejecuta esa operación.
+
+SPR-06-04 y el informe QA del 5 de diciembre registran el contrato y las
+comprobaciones efectivas. El PR a \file{develop} requiere CI y revisión. En el
+flujo habitual, las imágenes de release se publican tras la promoción aprobada
+a \file{main} y su CD; el workflow admite también etiquetas \file{v*} autorizadas.
+Los paquetes portables anteriores conservan su propio corte.
+
 \section{Control del manual}
 
 \begin{tabularx}{\textwidth}{@{}>{\bfseries}p{0.26\textwidth}X@{}}
@@ -1876,6 +1934,7 @@ analíticas y reportes; no modifica recetas ni huellas persistidas.
   5.2.1 & 05-11-2026 & Ajuste adicional de presentación: unidad monetaria completa y denominador conservado, precisión de cantidades y conteos, y conciliación sin superposición. Verificación posterior separada del corte V4; originales anteriores intactos. \\
   5.2.2 & 06-11-2026 & Preservación de fuentes y rutas dimensionales seguras, fecha revisada, evidencia del servidor y coherencia del promedio por documento; reglas 4 como corte intermedio y reglas 5 para rutas exactas con sales-bi-v8. Cierre definitivo 530/50, rutas exactas y cargas nuevas 129/21 y 131/22 conciliadas; límites semánticos y narrativos documentados. \\
   5.3.0 & 25-11-2026 & Continuidad de navegación, retorno contextual, sesión configurable de 15 a 240 minutos, recuperación de selección por catálogo e integración OpenAI Responses con validación local. Evidencia del 25 de noviembre separada de los casos históricos. \\
+  5.3.1 & 05-12-2026 & Imágenes de bases con versiones concretas, acceso local en desarrollo y comprobación de servicios y migraciones sin modificar datos. Distinción entre documentación, reconstrucción y despliegue. \\
   \bottomrule
 \end{longtable}
 
