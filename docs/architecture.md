@@ -25,6 +25,35 @@ configuración interna, RBAC, auditoría y datamart
 
 El volumen nombrado `secret_key_data` conserva la raíz criptográfica local generada automáticamente. No contiene configuraciones de negocio, no se versiona y permanece separado de PostgreSQL; el backend lo usa únicamente para cifrar y descifrar secretos autorizados en memoria.
 
+### Versiones de las bases y acceso local
+
+El corte del 5 de diciembre de 2026 establece las imágenes base
+`postgres:17.11-alpine` y
+`mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04`. Se reemplazan las etiquetas
+móviles `17-alpine` y `2022-latest` por versiones explícitas. El cambio conserva
+PostgreSQL 17 y SQL Server 2022; no constituye una migración de versión mayor ni
+una modificación del esquema de la aplicación. Una etiqueta concreta sigue
+dependiendo del registro: para identificar una imagen exacta debe conservarse
+también su digest.
+
+El Compose de desarrollo publica únicamente en `127.0.0.1` frontend `5173`, API
+`8000`, PostgreSQL `55432` y SQL Server `51433`, con valores de puerto configurables
+en el archivo privado de entorno. Esto limita esas entradas al mismo computador.
+La comunicación de los servicios permanece en la red del proyecto por sus nombres
+y puertos internos: por ejemplo, FastAPI consulta `postgres:5432` y
+`sqlserver:1433`, nunca los puertos publicados del anfitrión. No se altera el
+contexto independiente de AdventureWorks y WideWorldImporters, el usuario lector,
+los volúmenes, las credenciales cifradas ni los datamarts materializados.
+
+La restricción descrita cubre sólo esos cuatro servicios de `compose.yaml`.
+`frontend-delivery` y el Compose de release conservan su configuración de red
+propia; esta adenda no acredita que también estén restringidos a loopback.
+Versionar un Dockerfile, hacer `git pull` o construir su imagen no modifica el
+contenedor en ejecución. Adoptar la imagen nueva requiere una actualización
+programada con recreación de los servicios afectados; no se ejecuta durante esta
+revisión y no exige borrar volúmenes ni repetir el ETL.
+Contrato: [SPR-06-04](specs/SPR-06-04-infraestructura-local-reproducible.md).
+
 ## Modos de ejecución
 
 1. **Desarrollo:** `compose.yaml` inicia Vite, FastAPI y las dos bases bajo `bi-ia-prototype`.
