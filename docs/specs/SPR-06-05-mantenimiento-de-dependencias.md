@@ -1,6 +1,6 @@
 # SPR-06-05: mantenimiento controlado de dependencias
 
-- Estado: aprobado para implementar; revisión individual previa completada, integración pendiente de verificar.
+- Estado: implementada y verificada; los seis PR están integrados en `develop`.
 - Fecha: 5 de diciembre de 2026.
 - Tipo: mantenimiento del Sprint 6; no añade módulos ni un sprint funcional.
 - Destino: integración por PR a `develop`; promoción posterior y separada a `main`.
@@ -85,7 +85,7 @@ accesibilidad y contexto multifuente dentro de las regresiones correspondientes.
 
 ## 4. Flujo de entrega
 
-La secuencia prevista es #24, #26, #25, #23, #22 y #56. Cada PR conserva un
+La secuencia ejecutada fue #24, #26, #25, #23, #22 y #56. Cada PR conserva un
 cambio temático y se actualiza con la integración que lo precede. Su CI y revisión
 deben completarse antes de fusionar. Un resultado individual anterior no se
 atribuye automáticamente a un commit de integración posterior.
@@ -98,10 +98,14 @@ contenedor de release por el solo hecho de abrir los PR de mantenimiento.
 
 ## 5. Evidencia y límites
 
-El informe previsto es
+El informe de verificación es
 [QA de dependencias del 5 de diciembre](../testing/qa-dependencias-2026-12-05.md).
-Allí se registrarán base de revisión, versiones, comandos, resultados individuales
-y combinados, advertencias y estado real de los PR.
+Allí se registran base de revisión, versiones, comandos, resultados individuales
+y combinados, advertencias y commits de los seis PR fusionados. La ejecución
+conjunta aprobó 656 pruebas backend y 80 frontend frescas, las comprobaciones HTTP
+y de configuración, y `make verify`. El aviso nuevo de minimatch quedó eliminado;
+los ocho paquetes señalados que ya existían se conservan como limitación explícita.
+La promoción a `main` se prepara por separado y no se considera fusionada aquí.
 
 Los tests aislados no demuestran un recorrido nuevo con llamadas reales a cada
 proveedor LLM ni una ejecución nueva contra las dos fuentes SQL Server. Tampoco
