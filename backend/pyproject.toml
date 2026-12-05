@@ -12,17 +12,17 @@ dependencies = [
   "alembic==1.19.1",
   "asyncpg==0.31.0",
   "cryptography==46.0.3",
-  "fastapi==0.116.1",
+  "fastapi==0.141.1",
   "httpx==0.28.1",
   "PyJWT==2.10.1",
   "email-validator==2.2.0",
   "pwdlib[argon2]==0.2.1",
-  "pydantic-settings==2.10.1",
+  "pydantic-settings==2.15.0",
   "psycopg[binary]==3.3.5",
   "pyodbc==5.3.0",
   "reportlab==5.0.1",
   "sqlalchemy==2.0.52",
-  "uvicorn[standard]==0.35.0",
+  "uvicorn[standard]==0.53.0",
   "XlsxWriter==3.2.9",
 ]
 
@@ -31,8 +31,8 @@ dev = [
   "httpx==0.28.1",
   "mypy==1.17.1",
   "pytest==8.4.1",
-  "pytest-asyncio==1.1.0",
-  "ruff==0.12.10",
+  "pytest-asyncio==1.4.0",
+  "ruff==0.16.8",
 ]
 
 [tool.setuptools.packages.find]
