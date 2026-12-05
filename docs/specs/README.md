@@ -24,7 +24,7 @@ Consulta [`../sdd-workflow.md`](../sdd-workflow.md) para el proceso completo.
 | [SPR-02-rbac-y-parametros.md](SPR-02-rbac-y-parametros.md) | revisión correctiva | Índice y alcance integrado del módulo administrativo del Sprint 2. |
 | [SPR-02-01-seguridad-rbac.md](SPR-02-01-seguridad-rbac.md) | revisión correctiva | Usuarios, roles, permisos, menús, auditoría y protecciones de recuperación. |
 | [SPR-02-02-navegacion-y-experiencia.md](SPR-02-02-navegacion-y-experiencia.md) | implementada y verificada | Navegación profesional por flujo, iconografía accesible, permisos, responsive, paginación y aislamiento de estado. |
-| [SPR-02-03-parametros-y-llm.md](SPR-02-03-parametros-y-llm.md) | implementada y verificada | Configuración web de Gemini, Groq, Anthropic, Qwen y Ollama con credenciales cifradas, sin edición cotidiana de `.env`. |
+| [SPR-02-03-parametros-y-llm.md](SPR-02-03-parametros-y-llm.md) | implementada y verificada | Configuración web de proveedores LLM con credenciales cifradas, sin edición cotidiana de `.env`; OpenAI se amplía en SPR-06-02. |
 | [SPR-02-04-identidad-visual-y-shell-bi.md](SPR-02-04-identidad-visual-y-shell-bi.md) | borrador para aprobación | Dirección visual y cascarón común del prototipo BI asistido por IA. |
 | [SPR-02-matriz-correcciones.md](SPR-02-matriz-correcciones.md) | pendiente de evidencia | Trazabilidad entre observaciones funcionales, requisito y prueba. |
 | [SPR-03-metadatos-y-propuesta-bi.md](SPR-03-metadatos-y-propuesta-bi.md) | implementada; pendiente aceptación usuaria | Configuración web, introspección, necesidades fundamentadas e interpretación BI supervisada; evidencia de la ampliación en la auditoría del 3 de octubre. |
@@ -45,6 +45,14 @@ Consulta [`../sdd-workflow.md`](../sdd-workflow.md) para el proceso completo.
 | [SPR-05-05-copiloto-analitico-contextual.md](SPR-05-05-copiloto-analitico-contextual.md) | implementada y verificada | Conversación guiada sobre datos agregados visibles con evidencia, límites y auditoría. |
 | [SPR-05-06-endurecimiento-integral-asistente-bi.md](SPR-05-06-endurecimiento-integral-asistente-bi.md) | implementada y verificada | Contrato transversal para viabilidad, cobertura, relaciones, métricas, copiloto seguro, sesión, continuidad histórica y regresión. |
 | [SPR-06-01-contexto-multifuente-sqlserver.md](SPR-06-01-contexto-multifuente-sqlserver.md) | implementada y conciliada | Contexto explícito por fuente, catálogo y revisión de necesidades aislados, evidencia técnica automática y ciclo completo sobre AdventureWorks y WideWorldImporters. |
+| [SPR-06-02-continuidad-operativa-y-openai.md](SPR-06-02-continuidad-operativa-y-openai.md) | implementada; alcance de pruebas documentado | Navegación, sesión parametrizable, selección vigente por catálogo y OpenAI Responses; recorridos completos con Sol y prueba breve con Luna separados. |
+| [SPR-06-03-preservacion-contexto-y-cobertura-analitica.md](SPR-06-03-preservacion-contexto-y-cobertura-analitica.md) | implementada; evidencia por corte | Contexto revisado, cobertura de métricas, selección por fuente y unidades monetarias demostradas. |
+| [SPR-06-04-infraestructura-local-reproducible.md](SPR-06-04-infraestructura-local-reproducible.md) | documentada y verificada localmente; pendiente de revisión PR | Versiones concretas de las bases, cuatro puertos de desarrollo locales y entrega sin recrear servicios ni modificar datos. |
+
+Los estados históricos se conservan por especificación; una ampliación posterior
+no convierte en ejecutada una prueba que quedó pendiente en un corte anterior.
+El mantenimiento de infraestructura de diciembre no cambia los contratos BI ni
+la revisión Alembic y se comprueba en su propio informe QA.
 
 La revisión previa de necesidades es una ampliación correctiva del Sprint 3 y del
 aislamiento del Sprint 6, no un motor ni dominio nuevo. El resultado estructural sigue

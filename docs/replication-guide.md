@@ -40,6 +40,79 @@ No se publican volúmenes Docker ni contraseñas. Los volúmenes son estado loca
    Si desarrollo y entrega completa se ejecutan a la vez, la entrega usa además `18000`, `55433` y `51434`.
 4. En equipos ARM (por ejemplo Apple Silicon), Docker ejecutará SQL Server como `linux/amd64` mediante emulación; el primer inicio puede tardar más.
 
+### Versiones y alcance de red del corte del 5 de diciembre de 2026
+
+Las construcciones nuevas de las bases parten de `postgres:17.11-alpine` y
+`mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04`. Se conservan las versiones
+mayores PostgreSQL 17 y SQL Server 2022. Las etiquetas identifican el corte elegido,
+pero no sustituyen un digest para identificar el contenido exacto de una imagen.
+
+Los cuatro servicios principales de desarrollo publican sus puertos sólo en
+`127.0.0.1`: frontend `5173`, API `8000`, PostgreSQL `55432` y SQL Server `51433`.
+Se accede desde el propio equipo con `localhost`; no se usa la IP del computador
+desde otra máquina de la LAN. Los contenedores continúan comunicándose por la red
+Compose y sus nombres internos. En Conexiones de datos se conserva `sqlserver`
+y puerto `1433`, en lugar de `localhost:51433`.
+
+Esta restricción no se extiende por esta adenda a `frontend-delivery` ni a
+`compose.release.yaml`. Sus puertos y alcance se revisan por separado. El cambio
+de infraestructura no añade tablas, copia parámetros o credenciales, modifica
+datos ni exige otra propuesta o ETL. `git pull` sólo actualiza archivos: no
+descarga imágenes, transfiere volúmenes ni cambia contenedores en ejecución.
+
+### Comprobar el entorno actual sin cambiarlo
+
+Abra una terminal en la **raíz del clon que ya utiliza**, donde están
+`compose.yaml` y su archivo privado `.env`. No sustituya ese archivo por el ejemplo
+si la instalación ya está configurada. Ejecute cada comprobación por separado:
+
+```bash
+docker compose config --quiet
+```
+
+La ausencia de errores confirma que la configuración se puede interpretar;
+no inicia servicios ni demuestra por sí sola que una base esté disponible.
+
+```bash
+docker compose ps -a
+```
+
+Revise salud y publicación de puertos. La columna de puertos de los cuatro
+servicios debe mostrar `127.0.0.1` cuando ya se haya adoptado este corte. `migrate`
+y `seed` pueden aparecer terminados con código cero: son tareas de arranque, no
+servidores permanentes.
+
+```bash
+docker compose exec -T backend alembic heads
+```
+
+```bash
+docker compose exec -T backend alembic current
+```
+
+Estos dos comandos consultan, respectivamente, la revisión incluida en el código
+y la aplicada a PostgreSQL; no ejecutan una migración. En el corte actual ambas
+deben indicar `20261125_20`. Si difieren, conserve sus salidas y prepare la
+actualización antes de usar nuevas funciones. No borre volúmenes ni ejecute un
+ETL para resolver una diferencia de revisión.
+
+```bash
+curl --fail http://localhost:8000/api/v1/health/live
+```
+
+```bash
+curl --fail http://localhost:8000/api/v1/health/ready
+```
+
+Después abra <http://localhost:5173> y <http://localhost:8000/docs>. Si cambió
+puertos en `.env`, use esos valores. Las comprobaciones requieren que el entorno
+ya esté iniciado y no lo reinician. No consumen una llamada LLM.
+
+Reconstruir y recrear las bases puede interrumpir temporalmente las conexiones.
+Hágalo en una ventana de actualización acordada, conservando los volúmenes y la
+raíz criptográfica. La edición de documentación y la apertura de su PR no
+ejecutan esa sustitución. Véase [SPR-06-04](specs/SPR-06-04-infraestructura-local-reproducible.md).
+
 ## 3. Primera ejecución en este computador (desarrollo autocontenido)
 
 ```bash
@@ -307,7 +380,7 @@ make release-up
 
 Las migraciones se ejecutan como un paso controlado antes de iniciar una nueva versión del backend. La ampliación de necesidades requiere `20261003_19`, que agrega `app.business_need_reviews` sin cambiar propuestas ni datamarts existentes. Después se ejecuta el servicio `seed`, que actualiza sin duplicar el catálogo protegido de permisos, menús, rol administrador y cuenta inicial. Las cuentas temporales, auditoría, claves, configuraciones cloud y datos de negocio permanecen locales: nunca se copiará un volumen manualmente como mecanismo normal de despliegue.
 
-La corrección posterior al cierre de noviembre no añade migración de tablas ni exige
+La corrección del 4 al 6 de noviembre no añade migración de tablas ni exige
 reiniciar volúmenes. Despliegue el backend de la versión aprobada por el flujo habitual;
 repita la revisión previa de una necesidad nueva con `need-review-6`. Las evaluaciones
 anteriores se conservan como evidencia pero no autorizan otra generación. Las propuestas
@@ -429,12 +502,17 @@ renovación por actividad. `JWT_ACCESS_TOKEN_MINUTES=60` es el respaldo de entor
 el parámetro web activo tiene precedencia. No hace falta editar el archivo privado
 de entorno para operar esta opción.
 
-Para actualizar una instalación existente con estos cambios, aplicar
-`docker compose exec -T backend alembic upgrade head` antes del uso. La migración
-`20261125_20` sólo agrega el parámetro si no existe y conserva el valor elegido
-previamente. El seed incluye la misma definición para instalaciones limpias.
-No se borran volúmenes ni se reemplazan claves. Los tokens ya emitidos conservan
-su vencimiento anterior; cerrar e iniciar sesión permite usar la duración nueva.
+La incorporación de OpenAI y duración de sesión del 25 de noviembre sí incluye la
+migración `20261125_20`, a diferencia de la corrección del 4 al 6 de noviembre.
+Primero compare `alembic heads` y `alembic current` mediante las comprobaciones
+anteriores. Si coinciden, no hace falta aplicar otra migración. Si PostgreSQL
+está atrasado, programe la actualización de la versión aprobada: el servicio
+`migrate` aplica las revisiones antes del backend. Esta revisión documental no
+ejecuta `upgrade`, `seed` ni recreación alguna. La revisión `20261125_20` sólo
+agrega el parámetro si no existe y conserva el valor elegido previamente; el
+seed contiene la misma definición para instalaciones limpias. No se borran
+volúmenes ni se reemplazan claves. Los tokens ya emitidos conservan su vencimiento
+anterior; cerrar e iniciar sesión permite usar la duración nueva.
 
 ### Capacitación y sustitución de una instalación portable
 

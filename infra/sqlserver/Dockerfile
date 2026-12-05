@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-FROM mcr.microsoft.com/mssql/server:2022-latest AS production
+FROM mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04 AS production
 
 USER root
 RUN apt-get update \

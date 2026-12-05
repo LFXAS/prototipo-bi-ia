@@ -69,7 +69,7 @@
     Responsables & Emily Dayan Robles Alvarado y Lesly Samay Velásquez Anchundia \\
     Tema & Construcción asistida de un datamart, KPI, analítica explicable y reportería \\
     Repositorio local & \file{/home/ceo/Proyectos/BI} \\
-    Versión de la bitácora & 0.6.10 \\
+    Versión de la bitácora & 0.6.11 \\
     Fecha de apertura & 24 de agosto de 2026 \\
   \end{tabularx}
 
@@ -1767,11 +1767,64 @@ documentos y sus actas se incorporan al repositorio. Son compilaciones documenta
 separadas de los trece PDF de Make. La CI del commit funcional \file{9976684}
 completó sus ocho controles correctamente, sin bloqueo de cuota.
 
+\subsection{5 de diciembre de 2026 - Infraestructura local y entrega documental}
+
+\textbf{Solicitud y diagnóstico.} Se compararon las specs locales con
+\file{develop} y \file{main}: coincidían, pero no describían tres archivos de
+infraestructura que tenían ajustes locales pendientes de entrega. El índice
+tampoco enlazaba SPR-06-02 y SPR-06-03, aunque ambos documentos estaban publicados.
+El usuario autorizó completar la documentación, hacer commit y abrir un PR a
+\file{develop}, conservando datos y entorno en ejecución.
+
+\textbf{Decisiones.} Se incorporan sin alteración los ajustes locales de
+\file{compose.yaml} y de los Dockerfiles de ambas bases. Las imágenes base quedan
+en \file{postgres:17.11-alpine} y
+\path{mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04}.
+Los cuatro servicios principales de desarrollo publican sus puertos sólo en
+\file{127.0.0.1}; las comunicaciones internas siguen por nombres Compose.
+Release, la vista delivery y Ollama conservan su configuración. Las etiquetas
+concretas no equivalen a digests inmutables. No se añade una migración de versión
+mayor ni una revisión Alembic; la revisión de aplicación sigue en
+\file{20261125\_20}.
+
+\textbf{Documentos.} Se crea SPR-06-04, se completa el índice y se actualizan
+README, arquitectura, réplica y manual técnico. La guía distingue consulta de
+revisiones y aplicación de migraciones. Obtener archivos o construir imágenes
+no sustituye un contenedor activo ni copia sus volúmenes. No se presenta esta
+entrega como reconstrucción de un BI Portable ni como nueva aceptación BI.
+
+\textbf{Conservación.} La rama
+\file{docs/infra-reproducible-20261205} parte de \file{develop}, cuyo contenido
+coincidía con la base local. No se ejecutan arranques, paradas ni recreaciones
+de los servicios actuales, ni semillas, migraciones, LLM o ETL. Sólo se crean
+contenedores temporales para verificar y compilar documentación.
+Se registran identificadores y fechas de
+arranque de los contenedores para contrastarlos al cierre. Los archivos privados
+y la carpeta local \file{output/} quedan fuera del commit.
+
+\textbf{Verificación.} Los dos manifiestos se resolvieron sin iniciar bases.
+Se comprobaron los cuatro puertos con valores de ejemplo y personalizados en
+contenedores temporales sin red. \file{make verify} terminó con salida cero:
+Compose base/perfiles/release, política de ramas, etapas de pruebas y calidad
+backend/frontend y trece PDF. Las etapas de código usaron la caché de Docker
+porque sus fuentes no cambiaron; no se contabilizan como otra ejecución fresca
+de casos BI. La bitácora y el manual técnico se regeneraron y sus páginas nuevas
+se revisan como control final de la entrega.
+
+Las sondas de salud devolvieron estado correcto, frontend y documentación API
+respondieron HTTP 200 y Alembic indicó \file{20261125\_20} tanto en el código
+como en PostgreSQL. Los servicios conservaron identificadores y fechas de
+arranque. El parche inicial de infraestructura permaneció idéntico; no se
+ejecutó escritura de datos ni cambio del entorno privado. El resultado detallado
+y los límites quedan en \path{docs/testing/qa-infraestructura-2026-12-05.md}.
+La integración y CI del PR se comprueban por separado; no se promociona
+automáticamente a \file{main}.
+
 \section{Matriz de verificación de la fase}
 
-Los resultados V6 siguientes corresponden al cierre del 5 de noviembre. El
-mantenimiento del 6 de noviembre separa su verificación de código aprobada del
-cierre operativo y documental todavía pendiente, mediante filas y reporte propios.
+La matriz conserva resultados de cortes históricos y no los atribuye a una sola
+ejecución. Los cierres del 6 y 25 de noviembre y la verificación de infraestructura
+del 5 de diciembre se detallan en sus entradas e informes propios.
 
 \begin{tabularx}{\textwidth}{@{}p{0.29\textwidth}@{\hspace{0.18in}}p{0.17\textwidth}@{\hspace{0.18in}}X@{}}
   \toprule
@@ -1899,6 +1952,7 @@ cierre operativo y documental todavía pendiente, mediante filas y reporte propi
   0.6.8 & 05-11-2026 & Ajuste UI adicional \file{8f1c7d1}: unidad completa y conciliación adaptable; V6 con salida 0 y 454/48, UI 18/19 a dos anchos sin solapes. V4 y originales conservados; sin otro ETL ni LLM. \\
   0.6.9 & 06-11-2026 & Preservación dimensional y temporal, evidencia del servidor y coherencia del promedio por documento; reglas 4 y sales-bi-v8. Corte intermedio 475/48 aprobado; reglas 5 para rutas exactas con focal 67. Cierre definitivo 530/50 y recorridos 129/21 y 131/22 conciliados; unidades genéricas y límites narrativos documentados. Sin ETL atribuido a 125/127/128. \\
   0.6.10 & 25-11-2026 & Continuidad de navegación y sesión, selección por catálogo, corrección del contexto enviado al LLM y adaptador OpenAI. Prompt v9 con reglas 6, históricos preservados, sesión parametrizable y preset Luna económico; auditoría del corte separada. \\
+  0.6.11 & 05-12-2026 & Versiones concretas de bases, puertos locales de desarrollo, índice SDD completo, documentación de comprobación sin escritura y PR de mantenimiento sin recrear el entorno. \\
   \bottomrule
 \end{longtable}
 
