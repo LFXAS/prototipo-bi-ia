@@ -1859,11 +1859,44 @@ worktrees separados; el repositorio montado por los servicios no se cambia.
 No se ejecutan arranques, paradas, semillas, migraciones ni ETL en el entorno del
 usuario. La revisión de datos con LLM no forma parte de estas pruebas.
 
-\textbf{Estado de esta entrada.} Registra el inicio de la integración, no su
-cierre. Los SHA finales, pruebas del conjunto, avisos residuales y promoción se
-completan en \path{docs/testing/qa-dependencias-2026-12-05.md} y en el cierre de
-esta entrada. Una imagen o suite temporal no acredita un despliegue local ni
-una reconstrucción de BI Portable.
+\textbf{Cierre de integración.} Los seis PR quedaron fusionados en
+\file{develop} tras su CI y aprobación vigentes. Los commits de fusión son
+\file{0579106} (24), \file{4909a59} (26), \file{e25c043} (25),
+\file{5f2db19} (23), \file{18e83be} (22) y \file{ffd880e} (56).
+El informe \path{docs/testing/qa-dependencias-2026-12-05.md} enlaza los heads
+probados, fusiones y ejecuciones efectivas de GitHub.
+
+\textbf{Verificación conjunta.} \file{make verify} terminó con salida cero:
+Compose, política de ramas, etapas de backend y frontend y trece PDF. Además
+se ejecutaron de nuevo, sin red y sin montajes del usuario, 656 pruebas backend
+y 80 frontend, análisis, formato, tipos, build y \file{pip check}. Los hashes
+comprobaron igualdad entre las fuentes de las imágenes y la copia de trabajo.
+La prueba HTTP con dos procesos aprobó salud, 66 rutas OpenAPI, rechazo 401 y
+CORS. La configuración sintética conservó UTF-8, precedencia, secretos y límites
+de sesión. La caché de construcción no se presenta como ejecución fresca.
+
+\textbf{Resultado de seguridad.} La corrección mínima de minimatch modificó
+tres líneas del lock y eliminó el aviso nuevo. La auditoría quedó en ocho
+paquetes señalados: uno moderado, cuatro altos y tres críticos, todos heredados.
+\file{npm audit} mantiene salida 1; pruebas y build terminaron con salida 0.
+No se afirma ausencia de vulnerabilidades. Starlette también informa una
+obsolescencia no bloqueante del cliente de pruebas basado en \file{httpx}.
+
+\textbf{Incidentes de entrega.} El PR 24 conservaba una instantánea de base de
+septiembre. Se refrescó explícitamente \file{base=develop}; las revisiones
+invalidadas se sustituyeron por una aprobación vigente. En el PR 56 una suite
+cancelada seguía teniendo ocho controles obligatorios y dejaba el resultado
+agregado en fallo pese a otra suite correcta. Se repitió únicamente esa
+ejecución, sin cambiar código ni reglas. Su intento 2 terminó correctamente,
+el agregado pasó a éxito y se pudo fusionar sin privilegio administrativo.
+El procedimiento queda registrado también en \file{docs/git-workflow.md}.
+
+\textbf{Conservación y siguiente entrega.} Los contenedores conservan sus
+identificadores y fechas de arranque. No se cambia la revisión Alembic ni se
+ejecutan operaciones de datos, LLM o ETL sobre el entorno activo. La documentación
+de cierre se integra mediante otro PR y después se prepara la promoción a
+\file{main}; no se presenta como fusionada ni desplegada antes de su aprobación.
+Tampoco se reconstruye BI Portable por publicar este mantenimiento.
 
 \section{Matriz de verificación de la fase}
 

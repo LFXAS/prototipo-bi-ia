@@ -48,7 +48,7 @@ Consulta [`../sdd-workflow.md`](../sdd-workflow.md) para el proceso completo.
 | [SPR-06-02-continuidad-operativa-y-openai.md](SPR-06-02-continuidad-operativa-y-openai.md) | implementada; alcance de pruebas documentado | Navegación, sesión parametrizable, selección vigente por catálogo y OpenAI Responses; recorridos completos con Sol y prueba breve con Luna separados. |
 | [SPR-06-03-preservacion-contexto-y-cobertura-analitica.md](SPR-06-03-preservacion-contexto-y-cobertura-analitica.md) | implementada; evidencia por corte | Contexto revisado, cobertura de métricas, selección por fuente y unidades monetarias demostradas. |
 | [SPR-06-04-infraestructura-local-reproducible.md](SPR-06-04-infraestructura-local-reproducible.md) | documentada y verificada localmente; pendiente de revisión PR | Versiones concretas de las bases, cuatro puertos de desarrollo locales y entrega sin recrear servicios ni modificar datos. |
-| [SPR-06-05-mantenimiento-de-dependencias.md](SPR-06-05-mantenimiento-de-dependencias.md) | aprobado para implementar; integración pendiente de verificar | Actualización secuencial de dependencias backend/frontend, regresión Docker, auditoría comparada y conservación del entorno y los datos. |
+| [SPR-06-05-mantenimiento-de-dependencias.md](SPR-06-05-mantenimiento-de-dependencias.md) | implementada y verificada; seis PR integrados en develop | Actualización secuencial de dependencias backend/frontend, regresión Docker, auditoría comparada y conservación del entorno y los datos. |
 
 Los estados históricos se conservan por especificación; una ampliación posterior
 no convierte en ejecutada una prueba que quedó pendiente en un corte anterior.
